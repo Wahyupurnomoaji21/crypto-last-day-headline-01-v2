@@ -13,7 +13,7 @@
 //   - written to $MAKEFUN_OUTPUT_DIR/entry.txt, UTF-8, no trailing
 //     newline — the file IS the headline, nothing else.
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -56,7 +56,14 @@ function run(): void {
   assertSingleLine(headline);
   const dir = outputDir();
   mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, OUTPUT_NAME), headline, "utf8");
+  const target = join(dir, OUTPUT_NAME);
+  writeFileSync(target, headline, "utf8");
+  // Read the file back: the grader reads exactly what was written,
+  // so a mismatch here must fail loudly instead of passing silently.
+  const written = readFileSync(target, "utf8");
+  if (written !== headline) {
+    fail("written entry does not match the headline");
+  }
   console.log(headline);
 }
 
